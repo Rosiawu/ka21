@@ -61494,29 +61494,29 @@
     "createdAt": "2026-12-06T10:17:46.280Z"
   },
   {
-    "id": "snapshot-1796593790004",
+    "id": "snapshot-1796642903385",
     "date": "2026-12-07",
     "note": "自动抓取（45 个单集平台值沿用历史最大值）",
     "platformTotals": {
-      "xiaoyuzhou": 16515,
-      "lizhi": 16871,
-      "ximalaya": 13776,
-      "wangyiyun": 1453,
+      "xiaoyuzhou": 16534,
+      "lizhi": 16874,
+      "ximalaya": 13783,
+      "wangyiyun": 1455,
       "qingting": 3663
     },
     "episodePlays": {
       "6afebd9bfe62f8f52c4d9ae1": {
-        "xiaoyuzhou": 121
+        "xiaoyuzhou": 124
       },
       "6af319065b7c4709bfe41c77": {
-        "xiaoyuzhou": 136,
+        "xiaoyuzhou": 139,
         "lizhi": 158,
-        "ximalaya": 248,
+        "ximalaya": 249,
         "wangyiyun": 2,
         "qingting": 209
       },
       "6af16c18b4a4e20202f7025e": {
-        "xiaoyuzhou": 156,
+        "xiaoyuzhou": 157,
         "wangyiyun": 2
       },
       "6aed7a995b7c4709bfe1fdae": {
@@ -61524,28 +61524,28 @@
         "wangyiyun": 2
       },
       "6ac60735e742e36efcbf402b": {
-        "xiaoyuzhou": 213,
-        "lizhi": 275,
+        "xiaoyuzhou": 214,
+        "lizhi": 276,
         "ximalaya": 317,
-        "wangyiyun": 4,
+        "wangyiyun": 6,
         "qingting": 279
       },
       "6ac468a5e742e36efcbecb1c": {
-        "xiaoyuzhou": 203,
-        "lizhi": 275,
-        "ximalaya": 189,
+        "xiaoyuzhou": 204,
+        "lizhi": 276,
+        "ximalaya": 190,
         "wangyiyun": 4,
         "qingting": 82
       },
       "6abbeb4f195d838e2aebbbfd": {
         "xiaoyuzhou": 117,
-        "lizhi": 277,
+        "lizhi": 278,
         "ximalaya": 154,
         "wangyiyun": 8,
         "qingting": 99
       },
       "6aa24fbc9d3264778166f4da": {
-        "xiaoyuzhou": 168,
+        "xiaoyuzhou": 169,
         "lizhi": 317,
         "ximalaya": 263,
         "wangyiyun": 20,
@@ -61566,7 +61566,7 @@
         "qingting": 110
       },
       "6a886f53ef65145dfcc35169": {
-        "xiaoyuzhou": 303,
+        "xiaoyuzhou": 304,
         "ximalaya": 204,
         "wangyiyun": 10,
         "qingting": 99
@@ -61585,9 +61585,9 @@
         "qingting": 149
       },
       "6a78ba8ec4079d62c57fd494": {
-        "xiaoyuzhou": 1039,
+        "xiaoyuzhou": 1043,
         "lizhi": 318,
-        "ximalaya": 179,
+        "ximalaya": 180,
         "wangyiyun": 19,
         "qingting": 82
       },
@@ -61625,7 +61625,7 @@
         "youtube": 2
       },
       "6a42b6d99d2f5743683fe74f": {
-        "xiaoyuzhou": 140,
+        "xiaoyuzhou": 142,
         "lizhi": 333,
         "ximalaya": 185,
         "wangyiyun": 13,
@@ -61658,7 +61658,7 @@
         "qingting": 23
       },
       "6a4537772e335a35a80c99e6": {
-        "xiaoyuzhou": 889,
+        "xiaoyuzhou": 890,
         "lizhi": 327,
         "ximalaya": 170,
         "wangyiyun": 11,
@@ -61805,7 +61805,7 @@
       "6a2f788a4233e62bc549fd90": {
         "xiaoyuzhou": 223,
         "lizhi": 324,
-        "ximalaya": 190,
+        "ximalaya": 191,
         "wangyiyun": 20,
         "qingting": 56
       },
@@ -61843,7 +61843,7 @@
         "qingting": 65
       },
       "69c4b19c852cf1b8bbeffda2": {
-        "xiaoyuzhou": 191,
+        "xiaoyuzhou": 192,
         "lizhi": 289,
         "wangyiyun": 28,
         "ximalaya": 147
@@ -61858,7 +61858,7 @@
       "6a6da2ce1b5e24969ce72d7c": {
         "xiaoyuzhou": 164,
         "lizhi": 324,
-        "ximalaya": 187,
+        "ximalaya": 188,
         "wangyiyun": 11,
         "qingting": 68
       },
@@ -61871,7 +61871,7 @@
       "6a4512af2e335a35a80c8494": {
         "xiaoyuzhou": 840,
         "lizhi": 323,
-        "ximalaya": 323,
+        "ximalaya": 324,
         "wangyiyun": 20,
         "qingting": 71
       },
@@ -61900,6 +61900,6 @@
         "xiaoyuzhou": 33
       }
     },
-    "createdAt": "2026-12-06T21:49:50.004Z"
+    "createdAt": "2026-12-07T11:28:23.385Z"
   }
 ]
