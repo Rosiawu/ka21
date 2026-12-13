@@ -50,3 +50,26 @@ dialog video{object-fit:contain;display:block;margin-bottom:12px}
 dialog [hidden]{display:none!important}
 dialog .bar{gap:12px;line-height:1.4;padding-block:14px;height:auto}
 #close{white-space:nowrap}
+
+#teachers-day{border-top:1px solid var(--line);padding-top:clamp(40px,6vw,88px);margin-top:clamp(46px,7vw,96px);grid-template-columns: .86fr 1.14fr;gap:5%}
+.teachers-copy .delegation{font-size:clamp(17px,1.55vw,22px);line-height:1.68;margin:23px 0;color:var(--ink)}
+.delegation strong{color:var(--gold);font-weight:600}
+.delegation strong:first-child{font:italic 1.65em/1 Georgia}
+.delegation strong:last-child{background:linear-gradient(transparent 75%,#f4b9c68c 75%)}
+#teachers-title{margin:22px 0 15px;font-size:clamp(23px,2.55vw,38px)}
+.teachers-copy p:last-child{margin:0;max-width:28em;line-height:1.9}
+.watch-page{min-width:0;background:#fff;color:#151515;border-radius:16px;box-shadow:0 15px 45px #53370412,0 0 0 1px #53370412;overflow:hidden;font-family:Arial,"PingFang SC",sans-serif}
+.yt-frame{aspect-ratio:16/9;position:relative;background:#110a23}
+.yt-frame iframe,.yt-poster,.yt-poster img{display:block;width:100%;height:100%;border:0;position:absolute;inset:0}
+.yt-poster svg{position:absolute;width:12%;max-width:68px;left:50%;top:50%;transform:translate(-50%,-50%);transition:transform .28s;filter:drop-shadow(0 3px 8px #0003)}
+.yt-poster:hover svg,.yt-poster:focus-visible svg{transform:translate(-50%,-50%) scale(1.1)}
+.yt-info{padding:17px 20px 20px}
+.yt-info h3{font-size:clamp(18px,1.5vw,23px);letter-spacing:-.02em;font-weight:700;margin:0 0 7px}
+.yt-meta,.yt-chapters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:13px}
+.yt-meta{justify-content:space-between;color:#595959}
+.yt-meta a{font-weight:bold;color:#171717}
+.yt-chapters{margin-top:15px}
+.yt-chapters a{border-radius:26px;background:#f2f2f2;color:#191919;padding:9px 16px}
+.yt-chapters a:first-child{background:#181818;color:#fff}
+.yt-chapters a:hover{background:#eddcbf;color:#171717}
+@media(max-width:920px){#teachers-day{grid-template-columns:1fr;gap:26px}.teachers-copy p:last-child{max-width:none}#teachers-title{font-size:clamp(23px,6.6vw,34px)}.yt-info{padding:14px}.yt-meta{font-size:12px}}

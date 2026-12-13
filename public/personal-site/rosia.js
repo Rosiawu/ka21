@@ -161,3 +161,19 @@ document.addEventListener('DOMContentLoaded',()=>{
  $('form').onsubmit=e=>{e.preventDefault();search()};input.onsearch=search;more.onclick=append;
  filter();if(input.value||location.hash==='#articles')$('#articles').scrollIntoView({behavior:'instant'});
 });
+
+const teacherFrame=$('.yt-frame');
+function playTalk(e){
+ if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
+ e.preventDefault();
+ const start=e.currentTarget.dataset.start||'0';
+ const embed=document.createElement('iframe');
+ embed.title='吴熳 · 2025 世界教师日演讲 · Using AI to boost confidence';
+ embed.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+ embed.allowFullscreen=true;
+ embed.referrerPolicy='strict-origin-when-cross-origin';
+ embed.src='https://www.youtube-nocookie.com/embed/atUIoR7GR_Y?autoplay=1&playsinline=1&start='+start;
+ teacherFrame.replaceChildren(embed);
+ embed.focus({preventScroll:true});
+}
+all('.yt-poster,.yt-chapters a').forEach(a=>a.addEventListener('click',playTalk));
