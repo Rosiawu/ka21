@@ -82,15 +82,27 @@ function scrollState(){
 }
 addEventListener('scroll',scrollState,{passive:true});scrollState();
 const cases=all('details');
+const artBox=$('.illustration'), stacked=matchMedia('(max-width:720px)');
+all('[data-image] img+img').forEach(img=>{
+ const reveal=()=>{if(img.naturalWidth)img.classList.add('ready')};
+ img.addEventListener('load',reveal,{once:true});
+ if(img.complete)reveal();
+ img.decode?.().then(reveal).catch(()=>{});
+});
+function showArt(d){
+ for(const panel of artBox.children)panel.hidden=panel.dataset.image!==d.dataset.art;
+ if(stacked.matches)d.querySelector('summary').after(artBox);
+ else $('.spread').prepend(artBox);
+}
+showArt(cases.find(d=>d.open)||cases[0]);
+stacked.addEventListener('change',()=>showArt(cases.find(d=>d.open)||cases[0]));
 cases.forEach(d=>d.querySelector('summary').onclick=e=>{
  e.preventDefault();
  if(d.open)return;
- d.open=true;
- cases.forEach(other=>{if(other!==d)other.open=false});
- const picture=$('.illustration img');picture.src='paper'+d.dataset.art+'.webp';
- picture.alt=d.querySelector('span').textContent;
- animate(picture,[{opacity:.1,rotate:'-6deg',scale:.84},{opacity:1,rotate:'0deg',scale:1}]);
- animate(d.querySelector('p'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}]);
+ cases.forEach(other=>{other.open=other===d});
+ showArt(d);
+ if(stacked.matches&&d.getBoundingClientRect().top<75)d.scrollIntoView({block:'start',behavior:'instant'});
+ animate(d.querySelector('p'),[{opacity:.65},{opacity:1}],140);
 });
 const dialog=$('dialog');let video=$('video');
 const sourceLink=dialog.querySelector('a'),introLink=sourceLink.href;
@@ -102,6 +114,7 @@ const movies={
  yanbo:['yanbo.mp4','为每位嘉宾点亮一盏灯　 /　 00:39']
 };
 const mobile=matchMedia('(max-width: 920px), (pointer: coarse)');
+const direct=()=>mobile.matches||/iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.userAgent);
 const connection=navigator.connection;
 const limited=()=>connection?.saveData||/2g/.test(connection?.effectiveType||'');
 const pool=new Map();
@@ -145,16 +158,21 @@ function prepare(id){
 const warm=new IntersectionObserver(entries=>{
  for(const {target,isIntersecting} of entries){
   clearTimeout(target.warmTimer);
-  if(isIntersecting&&!limited()&&!document.hidden){
+  if(isIntersecting&&!direct()&&!limited()&&!document.hidden){
    target.warmTimer=setTimeout(()=>{
-    if(!dialog.open&&!document.hidden&&!limited())prepare(target.dataset.movie||'rosia');
-   },250);
+    if(!direct()&&!dialog.open&&!document.hidden&&!limited())prepare(target.dataset.movie||'rosia');
+   },100);
   }
  }
-},{rootMargin:'120px 0px'});
+},{rootMargin:'750px 0px'});
 all('#watch,[data-movie]').forEach(card=>{
  warm.observe(card);
- const prime=()=>{if(!limited())prepare(card.dataset.movie||'rosia')};
+ const prime=()=>{
+  if(direct()||limited())return;
+  const clip=prepare(card.dataset.movie||'rosia');
+  if(clip.preload!=='auto')clip.preload='auto';
+ };
+ card.addEventListener('pointerenter',prime);
  card.addEventListener('pointerdown',prime);
  card.addEventListener('focus',prime);
 });
@@ -167,7 +185,7 @@ mobile.addEventListener('change',()=>{configure();paint()});
 function watch(start,card){
  const id=card?.dataset.movie||'rosia';
  const [,title]=movies[id];
- const link=card?card.href:introLink;
+ const link=id==='eye'?null:card?card.href:introLink;
  sourceLink.hidden=!link;
  if(link)sourceLink.href=link;else sourceLink.removeAttribute('href');
  dialog.querySelector('span').textContent=title;
@@ -182,15 +200,26 @@ function watch(start,card){
  video.play().catch(updateBar);
  updateBar();pauseBackground();
 }
-all('[data-movie]').forEach(card=>card.onclick=e=>{
+all('#watch,#xining,[data-movie]').forEach(card=>card.onclick=e=>{
+ if(direct())return;
  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!dialog.showModal)return;
- e.preventDefault();watch(0,card);
+ e.preventDefault();watch(card.id==='xining'?34:0,card);
 });
-$('#watch').onclick=()=>watch(0);$('#xining').onclick=()=>watch(34);
+
 $('#close').onclick=()=>dialog.close();
 dialog.onclose=()=>{video.pause();screenBox.classList.remove('expanded');$('#expand').textContent='全屏';pauseBackground()};
 dialog.onclick=e=>{if(e.target===dialog&&e.clientY<dialog.getBoundingClientRect().top)dialog.close()};
 all('a[href^="https:"]').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
+function syncChannels(){
+ all('a[href^="https://weixin.qq.com/sph/"]').forEach(a=>a.target=direct()?'_self':'_blank');
+ if(direct()){
+  if(dialog.open)dialog.close();
+  for(const v of pool.values()){v.pause();v.removeAttribute('src');v.load()}
+  pool.clear();
+ }
+}
+mobile.addEventListener('change',syncChannels);
+syncChannels();
 document.addEventListener('DOMContentLoaded',()=>{
  const input=$('input'),list=$('#list'),count=$('#count'),more=$('#more');
  const items=[...(window.__PERSONAL_SEARCH_INDEX__?.items||[])].sort((a,b)=>b.date.localeCompare(a.date));

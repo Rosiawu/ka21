@@ -96,3 +96,19 @@ dialog video:not([poster$="art0.webp"]){background:#171617}
 }
 @media(max-width:360px){nav{gap:2vw}.bar{font-size:12px}.brand{font-size:14px}}
 @media(max-width:920px),(pointer:coarse){dialog video::-webkit-media-controls-start-playback-button{display:none!important}#close{flex-shrink:0}dialog::backdrop{backdrop-filter:none}}
+
+.phone-label{display:none}
+.wide-label,.phone-label{font-weight:inherit}
+#xining{display:inline-block;margin-bottom:16px}
+.illustration [data-image]{position:relative;aspect-ratio:1}
+.illustration img{display:block;height:auto}
+.illustration img+img{position:absolute;inset:0}
+.illustration img+img:not(.ready){opacity:0}
+.illustration [hidden]{display:none!important}
+@media(max-width:920px),(pointer:coarse){
+ .phone-label{display:inline}.wide-label{display:none}
+}
+@media(max-width:920px){
+ details .illustration{margin:0 auto 16px}
+ details{scroll-margin-top:80px}
+}
