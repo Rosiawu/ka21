@@ -78,7 +78,7 @@ dialog .bar{gap:12px;line-height:1.4;padding-block:14px;height:auto}
 dialog video{background:var(--paper)}
 dialog video:not([poster$="art0.webp"]){background:#171617}
 @media(max-width:920px),(pointer:coarse){
- .ornament,.brand i,#motion span,.yt-poster svg,#portrait canvas{display:none!important}
+ .ornament,.brand i,#motion span,.yt-poster svg{display:none!important}
  #motion{min-width:0;height:auto;border:0;padding:8px 0;font-size:12px;white-space:nowrap}
  #motion b{display:block}
  #portrait .orbit:before,#portrait .orbit:after,figure:after,summary:after,details[open] summary:after{display:none!important;content:none!important}
@@ -112,3 +112,22 @@ dialog video:not([poster$="art0.webp"]){background:#171617}
  details .illustration{margin:0 auto 16px}
  details{scroll-margin-top:80px}
 }
+.portrait-paper{position:absolute;inset:4.5%;display:block;mask-image:radial-gradient(ellipse 55% 57%,black 70%,transparent 99%);transition:transform .65s ease-out;transform:translate(var(--x,0),var(--y,0))}
+#portrait .portrait-paper img{display:block;width:100%;height:100%;mask-image:none;animation:none;transform:none}
+.active .portrait-paper{animation:floatPortrait 7.4s ease-in-out infinite}
+.departing{display:block;position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(105deg,#000 38%,transparent 62%);mask-size:310% 100%;mask-repeat:no-repeat}
+.illustration{position:relative}
+.illustration img+img{transition:opacity .38s ease}
+.cases details{overflow:hidden;overflow-anchor:none;transition:none}
+.cases summary span{transition:color .36s ease}
+.cases details[open] summary span{color:#805b36}
+.selector button{position:relative}
+.selector button[aria-pressed=true]{box-shadow:none}
+.selector button:after{content:'';position:absolute;inset:auto 0 0;height:2px;background:var(--pink);transform:scaleX(0);transition:transform .46s cubic-bezier(.25,.65,.22,1)}
+.selector button[aria-pressed=true]:after{transform:scaleX(1)}
+.active dialog{transition:opacity .22s,translate .28s,display .24s allow-discrete,overlay .24s allow-discrete}
+.active dialog:not([open]){opacity:0;translate:0 9px}
+@starting-style{.active dialog[open]{opacity:0;translate:0 9px}}
+.active dialog::backdrop{transition:opacity .22s,display .24s allow-discrete,overlay .24s allow-discrete}
+.active dialog:not([open])::backdrop{opacity:0}
+@starting-style{.active dialog[open]::backdrop{opacity:0}}
