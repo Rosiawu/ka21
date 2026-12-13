@@ -124,12 +124,16 @@ function prepare(id){
  v.poster=id==='rosia'?'art0.webp':id+'.webp';
  const [src,title]=movies[id];
  v.setAttribute('aria-label',title);
- v.src=mobile.matches||limited()||connection?.effectiveType==='3g'?src.replace('.mp4','-lite.mp4'):src;
+ const file=mobile.matches||limited()||connection?.effectiveType==='3g'?src.replace('.mp4','-lite.mp4'):src;
+ v.src=location.protocol==='https:'?'/api/rosia-video?file='+file:file;
  for(const type of ['play','pause','ended','timeupdate','volumechange','loadedmetadata','durationchange']){
   v.addEventListener(type,()=>{if(v===video)updateBar()});
  }
  v.addEventListener('error',()=>{
-  if(v.src.endsWith('-lite.mp4')){
+  if(v.src.includes('/api/rosia-video?')){
+   v.src=file;
+   if(dialog.open&&v===video)v.play().catch(()=>{});
+  }else if(v.src.endsWith('-lite.mp4')){
    v.src=src;
    if(dialog.open&&v===video)v.play().catch(()=>{});
   }else if(v===video)clock.textContent='加载失败';
