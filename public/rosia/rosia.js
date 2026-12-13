@@ -112,7 +112,7 @@ document.addEventListener('visibilitychange',pauseBackground);
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
  if(e.isIntersecting){animate(e.target,[{opacity:0,transform:'translateY(36px)'},{opacity:1,transform:'none'}],850);observer.unobserve(e.target)}
 }),{rootMargin:'0px 0px -5%'});
-all('.numbers,.space>h2,.feature,.duo,.spread,.films').forEach(el=>observer.observe(el));
+all('.numbers,.space>h2,.feature,.night .duo,footer .duo>div,.spread,.films').forEach(el=>observer.observe(el));
 const links=all('nav a');
 function scrollState(){
  $('#progress').style.transform='scaleX('+Math.min(1,scrollY/Math.max(1,root.scrollHeight-innerHeight))+')';
@@ -372,3 +372,23 @@ function playTalk(e){
  embed.focus({preventScroll:true});
 }
 all('.yt-poster,.yt-chapters a').forEach(a=>a.addEventListener('click',playTalk));
+
+const wechat=$('#wechat'),copyNotice=$('.wechat-line [role=status]');
+let copyTimer;
+wechat.onclick=async()=>{
+ let copied=false;
+ try{
+  await navigator.clipboard.writeText(wechat.textContent.trim());
+  copied=true;
+ }catch{
+  const range=document.createRange(),selection=window.getSelection();
+  range.selectNodeContents(wechat);
+  selection?.removeAllRanges();selection?.addRange(range);
+  try{copied=document.execCommand('copy')}catch{}
+  if(copied)selection?.removeAllRanges();
+ }
+ clearTimeout(copyTimer);
+ copyNotice.textContent=copied?'已复制':'请手动复制';
+ animate(copyNotice,[{opacity:0,translate:'0 3px'},{opacity:1,translate:'0 0'}],220);
+ copyTimer=setTimeout(()=>{copyNotice.textContent=''},2400);
+};
