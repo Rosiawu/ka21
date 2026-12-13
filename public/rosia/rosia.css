@@ -73,3 +73,26 @@ dialog .bar{gap:12px;line-height:1.4;padding-block:14px;height:auto}
 .yt-chapters a:first-child{background:#181818;color:#fff}
 .yt-chapters a:hover{background:#eddcbf;color:#171717}
 @media(max-width:920px){#teachers-day{grid-template-columns:1fr;gap:26px}.teachers-copy p:last-child{max-width:none}#teachers-title{font-size:clamp(23px,6.6vw,34px)}.yt-info{padding:14px}.yt-meta{font-size:12px}}
+
+.text-controls{display:none}
+dialog video{background:var(--paper)}
+dialog video:not([poster$="art0.webp"]){background:#171617}
+@media(max-width:920px),(pointer:coarse){
+ .ornament,.brand i,#motion span,.yt-poster svg,#portrait canvas{display:none!important}
+ #motion{min-width:0;height:auto;border:0;padding:8px 0;font-size:12px;white-space:nowrap}
+ #motion b{display:block}
+ #portrait .orbit:before,#portrait .orbit:after,figure:after,summary:after,details[open] summary:after{display:none!important;content:none!important}
+ input[type=search]::-webkit-search-cancel-button{display:none}
+ .films h3{margin-top:5px}
+ .text-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;color:var(--paper);gap:0 4px;font-size:13px}
+ .text-controls button{min-height:44px;padding:0 3px;white-space:nowrap;color:inherit}
+ #clock{font-size:11px;font-variant-numeric:tabular-nums;color:#eee1cc}
+ #seek{flex:0 0 100%;width:100%;height:25px;accent-color:#e1bc87;padding:0;margin:0}
+ dialog{max-height:95dvh;padding:0 14px 12px}
+ dialog video{max-height:calc(95dvh - 168px);margin:0;background:#131212}
+ .screen.expanded{position:fixed;inset:0;z-index:1;background:#111;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+ .screen.expanded video{flex:1;min-height:0;height:0;max-height:none;aspect-ratio:auto}
+ .screen.expanded .text-controls{flex:none}
+}
+@media(max-width:360px){nav{gap:2vw}.bar{font-size:12px}.brand{font-size:14px}}
+@media(max-width:920px),(pointer:coarse){dialog video::-webkit-media-controls-start-playback-button{display:none!important}#close{flex-shrink:0}dialog::backdrop{backdrop-filter:none}}

@@ -44,7 +44,7 @@ const stars=Array.from({length:68},(_,i)=>[i*2.4,348+68*Math.sin(i*7),1.5+(i%6),
 function paint(t=performance.now()){
  cancelAnimationFrame(frame);if(!ctx)return;
  ctx.clearRect(0,0,1100,1100);
- if(!animated||!visible||document.hidden||root.classList.contains('paused'))return;
+ if(!animated||!visible||matchMedia('(max-width:920px),(pointer:coarse)').matches||document.hidden||root.classList.contains('paused'))return;
  const u=Math.max(0,Math.min(1,(t-burst)/1150));
  for(const [a,r,k,color] of stars){
   const angle=a+t*.000012*k+.36*Math.sin(u*Math.PI);
@@ -92,7 +92,7 @@ cases.forEach(d=>d.querySelector('summary').onclick=e=>{
  animate(picture,[{opacity:.1,rotate:'-6deg',scale:.84},{opacity:1,rotate:'0deg',scale:1}]);
  animate(d.querySelector('p'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}]);
 });
-const dialog=$('dialog'),video=$('video');
+const dialog=$('dialog');let video=$('video');
 const sourceLink=dialog.querySelector('a'),introLink=sourceLink.href;
 const movies={
  rosia:['rosia.mp4','吴熳 Rosia　 /　 00:48'],
@@ -101,20 +101,82 @@ const movies={
  cat:['cat.mp4','真人真聊真 AI　 /　 02:00'],
  yanbo:['yanbo.mp4','为每位嘉宾点亮一盏灯　 /　 00:39']
 };
+const mobile=matchMedia('(max-width: 920px), (pointer: coarse)');
+const connection=navigator.connection;
+const limited=()=>connection?.saveData||/2g/.test(connection?.effectiveType||'');
+const pool=new Map();
+const screenBox=$('.screen'),toggle=$('#toggle-play'),seek=$('#seek'),sound=$('#sound'),clock=$('#clock');
+const formatTime=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function updateBar(){
+ toggle.textContent=video.paused?'播放':'暂停';
+ sound.textContent=video.muted?'开声':'静音';
+ const duration=video.duration;
+ if(Number.isFinite(duration)){
+  seek.max=duration;seek.value=video.currentTime;
+  clock.textContent=formatTime(video.currentTime)+' / '+formatTime(duration);
+ }else{seek.value=0;clock.textContent='正在载入'}
+}
+function prepare(id){
+ if(pool.has(id))return pool.get(id);
+ const v=document.createElement('video');
+ v.playsInline=true;
+ v.preload='metadata';
+ v.poster=id==='rosia'?'art0.webp':id+'.webp';
+ const [src,title]=movies[id];
+ v.setAttribute('aria-label',title);
+ v.src=mobile.matches||limited()||connection?.effectiveType==='3g'?src.replace('.mp4','-lite.mp4'):src;
+ for(const type of ['play','pause','ended','timeupdate','volumechange','loadedmetadata','durationchange']){
+  v.addEventListener(type,()=>{if(v===video)updateBar()});
+ }
+ v.addEventListener('error',()=>{
+  if(v.src.endsWith('-lite.mp4')){
+   v.src=src;
+   if(dialog.open&&v===video)v.play().catch(()=>{});
+  }else if(v===video)clock.textContent='加载失败';
+ });
+ v.onclick=()=>{if(mobile.matches)toggle.click()};
+ pool.set(id,v);
+ return v;
+}
+const warm=new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries){
+  clearTimeout(target.warmTimer);
+  if(isIntersecting&&!limited()&&!document.hidden){
+   target.warmTimer=setTimeout(()=>{
+    if(!dialog.open&&!document.hidden&&!limited())prepare(target.dataset.movie||'rosia');
+   },250);
+  }
+ }
+},{rootMargin:'120px 0px'});
+all('#watch,[data-movie]').forEach(card=>{
+ warm.observe(card);
+ const prime=()=>{if(!limited())prepare(card.dataset.movie||'rosia')};
+ card.addEventListener('pointerdown',prime);
+ card.addEventListener('focus',prime);
+});
+toggle.onclick=()=>{if(video.paused){if(video.error)video.load();video.play().catch(updateBar)}else video.pause()};
+sound.onclick=()=>{video.muted=!video.muted};
+seek.oninput=()=>{if(Number.isFinite(video.duration))video.currentTime=Number(seek.value)};
+$('#expand').onclick=()=>{const expanded=screenBox.classList.toggle('expanded');$('#expand').textContent=expanded?'还原':'全屏'};
+function configure(){video.controls=!mobile.matches}
+mobile.addEventListener('change',()=>{configure();paint()});
 function watch(start,card){
  const id=card?.dataset.movie||'rosia';
- const [src,title]=movies[id];
+ const [,title]=movies[id];
  const link=card?card.href:introLink;
  sourceLink.hidden=!link;
  if(link)sourceLink.href=link;else sourceLink.removeAttribute('href');
  dialog.querySelector('span').textContent=title;
  dialog.setAttribute('aria-label',title);
- video.setAttribute('aria-label',title);
  dialog.classList.toggle('medical',id==='eye');
- dialog.showModal();pauseBackground();
- animate(dialog,[{opacity:0,scale:.93},{opacity:1,scale:1}],400);
- if(video.getAttribute('src')!==src)video.src=src;
- video.currentTime=start;video.play().catch(()=>{});
+ const next=prepare(id);
+ if(video!==next){video.pause();video.replaceWith(next);video=next}
+ configure();
+ if(video.error)video.load();
+ if(video.currentTime!==start)video.currentTime=start;
+ dialog.showModal();
+ video.play().catch(updateBar);
+ updateBar();pauseBackground();
 }
 all('[data-movie]').forEach(card=>card.onclick=e=>{
  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!dialog.showModal)return;
@@ -122,7 +184,7 @@ all('[data-movie]').forEach(card=>card.onclick=e=>{
 });
 $('#watch').onclick=()=>watch(0);$('#xining').onclick=()=>watch(34);
 $('#close').onclick=()=>dialog.close();
-dialog.onclose=()=>{video.pause();pauseBackground()};
+dialog.onclose=()=>{video.pause();screenBox.classList.remove('expanded');$('#expand').textContent='全屏';pauseBackground()};
 dialog.onclick=e=>{if(e.target===dialog&&e.clientY<dialog.getBoundingClientRect().top)dialog.close()};
 all('a[href^="https:"]').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
 document.addEventListener('DOMContentLoaded',()=>{
