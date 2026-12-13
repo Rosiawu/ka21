@@ -25,3 +25,16 @@ footer{background:linear-gradient(125deg,#f7ead5,#fff2ed)}footer img{width:80%;m
 .hero>*,.duo>*,.spread>*,.feature>*,.films>*,#list>*{min-width:0;overflow-wrap:anywhere}
 @media(max-width:360px){.stats{flex-wrap:wrap}.actions{gap:9px}.pill{gap:8px;font-size:13px}}
 @media(min-width:721px) and (max-width:980px){.stats{flex-wrap:wrap}}
+
+/* Independent translations leave pointer tracking and portrait swaps intact. */
+@keyframes floatPortrait{50%{translate:0 clamp(-9px,-.65vw,-4px)}}
+@keyframes rockOrbit{0%,100%{rotate:-3deg;opacity:.72}50%{rotate:4deg;opacity:1}}
+@keyframes breatheLight{0%,100%{opacity:.32;scale:.96}50%{opacity:.85;scale:1.04}}
+@keyframes floatRecord{50%{translate:0 clamp(-6px,-.5vw,-3px)}}
+.active #portrait img{animation:floatPortrait 7.4s ease-in-out infinite}
+.active #portrait .orbit:not(.thin){animation:rockOrbit 17s ease-in-out -4s infinite}
+.active #portrait:before,.active .record:before{content:'';position:absolute;pointer-events:none;border-radius:50%;z-index:-1;inset:-4%;background:radial-gradient(ellipse at 54% 46%,#e6bf7833 25%,#e297a524 52%,transparent 70%);animation:breatheLight 6.8s ease-in-out infinite}
+.active .record{isolation:isolate;animation:floatRecord 9.2s ease-in-out -2s infinite}
+.active .record:before{inset:-14%;animation-duration:8s;background:radial-gradient(closest-side,transparent 73%,#f4bf7133 79%,transparent)}
+.active .record:after{animation-duration:28s}
+.active :is(#portrait,.record).resting,.active .resting *,.active .resting:before,.active .resting:after,.paused *,.paused *:before,.paused *:after{animation-play-state:paused!important}
