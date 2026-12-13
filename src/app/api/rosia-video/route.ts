@@ -2,6 +2,21 @@ import { getCloudflareContext } from '@opennextjs/cloudflare';
 
 export const dynamic = 'force-dynamic';
 
+// The ASSETS binding can omit Content-Length for streamed files.
+// Regenerate from public/rosia when replacing a film.
+const sizes: Record<string,number> = {
+  'cat-lite.mp4': 10301570,
+  'cat.mp4': 15538802,
+  'eye-lite.mp4': 1817515,
+  'eye.mp4': 5033506,
+  'rosia-lite.mp4': 4128645,
+  'rosia.mp4': 6672713,
+  'seeds-lite.mp4': 11883975,
+  'seeds.mp4': 20966608,
+  'yanbo-lite.mp4': 2519739,
+  'yanbo.mp4': 2951543,
+};
+
 // Workers Static Assets sometimes ignores Range. Stream just the requested bytes.
 export async function GET(request: Request) {
   const file = new URL(request.url).searchParams.get('file') || '';
@@ -12,7 +27,7 @@ export async function GET(request: Request) {
   const { env } = getCloudflareContext();
   const { ASSETS } = env as unknown as { ASSETS: {fetch(r: Request): Promise<Response>} };
   const asset = await ASSETS.fetch(new Request(url));
-  const size = Number(asset.headers.get('Content-Length'));
+  const size = Number(asset.headers.get('Content-Length')) || sizes[file];
   if (!asset.ok || !asset.body || !(size > 0)) return Response.redirect(url, 307);
   const headers = new Headers({
     'Content-Type': 'video/mp4',
