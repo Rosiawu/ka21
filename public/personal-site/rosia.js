@@ -93,12 +93,33 @@ cases.forEach(d=>d.querySelector('summary').onclick=e=>{
  animate(d.querySelector('p'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}]);
 });
 const dialog=$('dialog'),video=$('video');
-function watch(start){
+const sourceLink=dialog.querySelector('a'),introLink=sourceLink.href;
+const movies={
+ rosia:['rosia.mp4','吴熳 Rosia　 /　 00:48'],
+ eye:['eye.mp4','糖尿病视网膜病变 · 第二期节选　 /　 00:20'],
+ seeds:['seeds.mp4','智能育种 · 双语样片　 /　 02:03'],
+ cat:['cat.mp4','真人真聊真 AI　 /　 02:00'],
+ yanbo:['yanbo.mp4','为每位嘉宾点亮一盏灯　 /　 00:39']
+};
+function watch(start,card){
+ const id=card?.dataset.movie||'rosia';
+ const [src,title]=movies[id];
+ const link=card?card.href:introLink;
+ sourceLink.hidden=!link;
+ if(link)sourceLink.href=link;else sourceLink.removeAttribute('href');
+ dialog.querySelector('span').textContent=title;
+ dialog.setAttribute('aria-label',title);
+ video.setAttribute('aria-label',title);
+ dialog.classList.toggle('medical',id==='eye');
  dialog.showModal();pauseBackground();
- animate(dialog,[{opacity:0,scale:.84},{opacity:1,scale:1}],500);
- if(!video.hasAttribute('src'))video.src='rosia.mp4';
+ animate(dialog,[{opacity:0,scale:.93},{opacity:1,scale:1}],400);
+ if(video.getAttribute('src')!==src)video.src=src;
  video.currentTime=start;video.play().catch(()=>{});
 }
+all('[data-movie]').forEach(card=>card.onclick=e=>{
+ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!dialog.showModal)return;
+ e.preventDefault();watch(0,card);
+});
 $('#watch').onclick=()=>watch(0);$('#xining').onclick=()=>watch(34);
 $('#close').onclick=()=>dialog.close();
 dialog.onclose=()=>{video.pause();pauseBackground()};

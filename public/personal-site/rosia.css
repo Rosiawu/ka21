@@ -38,3 +38,15 @@ footer{background:linear-gradient(125deg,#f7ead5,#fff2ed)}footer img{width:80%;m
 .active .record:before{inset:-14%;animation-duration:8s;background:radial-gradient(closest-side,transparent 73%,#f4bf7133 79%,transparent)}
 .active .record:after{animation-duration:28s}
 .active :is(#portrait,.record).resting,.active .resting *,.active .resting:before,.active .resting:after,.paused *,.paused *:before,.paused *:after{animation-play-state:paused!important}
+
+img.cover{height:100%;width:100%;object-fit:cover}
+.clinic{display:flex;align-items:center;gap:15px;color:var(--ink);font-size:14px;margin:0 0 22px;max-width:100%;text-align:left}
+.clinic img{width:clamp(70px,8vw,112px);aspect-ratio:4/3;border-radius:5px;transition:transform .5s}
+.clinic:hover img{transform:scale(1.05)}
+.clinic span{border-bottom:1px solid #bea575;padding:6px 0}
+dialog.medical{width:min(94%,calc(88vh + 40px))}
+dialog.medical video{aspect-ratio:4/3}
+dialog video{object-fit:contain;display:block;margin-bottom:12px}
+dialog [hidden]{display:none!important}
+dialog .bar{gap:12px;line-height:1.4;padding-block:14px;height:auto}
+#close{white-space:nowrap}
