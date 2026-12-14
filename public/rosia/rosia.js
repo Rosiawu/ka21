@@ -105,7 +105,7 @@ const ambient=new IntersectionObserver(entries=>{
 ambient.observe(portrait);
 ambient.observe($('.record'));
 function pauseBackground(){
- root.classList.toggle('paused',document.hidden||dialog.open);
+ root.classList.toggle('paused',document.hidden||dialog.open||brief.open);
  paint();
 }
 document.addEventListener('visibilitychange',pauseBackground);
@@ -392,3 +392,66 @@ wechat.onclick=async()=>{
  animate(copyNotice,[{opacity:0,translate:'0 3px'},{opacity:1,translate:'0 0'}],220);
  copyTimer=setTimeout(()=>{copyNotice.textContent=''},2400);
 };
+
+const offers=[
+ null,
+ ['TEAM TRAINING','岗位实训与企业内训','团队听过很多 AI 课，回去还是从空白文档开始？选一项每周都要做的任务，例如整理客户访谈，让员工带着自己的材料来练。','定制工作坊、岗位操作指南、可复用的模板和示例。','换一份新材料，看员工能否独立完成任务并检查结果。'],
+ ['LEARNING DESIGN','分层互动课程定制','同一间教室里，孩子的理解和操作能力不一样。我们先选一节课，和一线老师一起试出合适的提示方式与难度。','课程脚本、分层互动样课、可离线使用的网页课件与教师说明。','在学校现有设备上试教，检查老师能否独立打开课件、切换难度和重复演示。'],
+ ['VISUAL STORYTELLING','医学科普与品牌短片','有一份专业稿件，观众却看不懂？我们先确定要让谁看懂哪件事，再把抽象概念变成一组能拍出来的画面。','脚本、分镜、风格样片和适配发布渠道的成片。医学内容由委托方专业人员审定。','先审脚本和风格样片，再按确认的分镜、字幕与时长验收成片。'],
+ ['BRAND & GROWTH','产品表达与客户增长','产品研发完成，客户却说不清为什么要买。我们从一次真实的销售对话入手，找出客户犹豫的地方，按市场匹配品牌、内容或出海专家。','客户访谈提纲、产品卖点梳理，以及一版用于测试的落地页或演示稿。','请目标客户复述产品解决的问题，跟踪试投放后的有效咨询。'],
+ ['PRODUCT PILOT','AI 产品原型与验证','先选一个用户、一项任务和一个成功标准。需要知识库、智能体还是简单的流程改造，等看过样本再决定。','需求清单、可演示原型、测试记录和下一阶段投入建议。','拿真实业务样本试跑，记录准确率、单次成本和必须由人接手的情况。']
+];
+const answer=$('#answer'),options=all('.choices button'),consult=$('#plan button');
+offers[0]=[...answer.children].map(el=>el.textContent.replace(/^(可以交付|怎么验收)/,''));
+options.forEach((btn,i)=>btn.onclick=()=>{
+ if(btn.getAttribute('aria-pressed')==='true')return;
+ options.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+ const data=offers[i];
+ [...answer.children].forEach((el,j)=>{
+  if(j<3)el.textContent=data[j];else el.lastChild.textContent=data[j];
+ });
+ consult.dataset.talk=data[1];
+ const [url,label]=[
+  ['https://ka21.org/zh/fde','查看专家图谱'],['#teachers-day','看教学分享'],
+  ['https://ka21.org/fde-cases/nanfang-rehab','看康复学校案例'],['#projects','看医疗科普案例'],
+  ['#stage','看产品演讲'],['https://ka21.org/zh/fde','查看专家图谱']
+ ][i];
+ const example=$('#example');example.href=url;example.textContent=label;
+ example.target=url.startsWith('#')?'_self':'_blank';
+ example.onclick=()=>{
+  if(i===3&&activeCase.dataset.art!=='4')$('details[data-art="4"] summary').click();
+ };
+ animate(answer,[{opacity:.3,translate:'0 9px'},{opacity:1,translate:'0 0'}],340);
+});
+const brief=$('#brief'),draft=$('#brief textarea'),note=$('#brief [role=status]'),drafts=new Map();
+let topic='';
+all('[data-talk]').forEach(btn=>btn.onclick=()=>{
+ topic=btn.dataset.talk;
+ $('#brief-title').textContent=topic||'聊聊你的项目';
+ draft.value=drafts.get(topic)??('吴老师好，我来自【行业或机构】。'+(topic?'想咨询'+topic+'。':'')+'\n现在遇到的难题是【具体场景】。\n希望在【时间】前实现【预期效果】。');
+ note.textContent='内容仅供复制，请自行在微信发送。';
+ if(!brief.showModal){location.hash='about';return}
+ brief.showModal();pauseBackground();
+});
+draft.oninput=()=>drafts.set(topic,draft.value);
+$('#dismiss').onclick=()=>brief.close();
+brief.onclose=pauseBackground;
+brief.onclick=e=>{
+ const r=brief.getBoundingClientRect();
+ if(e.target===brief&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))brief.close();
+};
+async function copyEnquiry(isId){
+ const value=isId?wechat.textContent.trim():draft.value.trim();
+ if(!value){note.textContent='请先填写需求。';draft.focus();return}
+ try{await navigator.clipboard.writeText(value)}
+ catch{
+  if(isId){
+   const range=document.createRange(),sel=window.getSelection();
+   range.selectNodeContents($('#brief b'));sel.removeAllRanges();sel.addRange(range);
+  }else{draft.focus();draft.select()}
+  try{if(!document.execCommand('copy'))throw Error()}catch{note.textContent='请手动复制选中的文字。';return}
+ }
+ note.textContent=isId?'微信号 rosiawu 已复制，请到微信添加好友。':'需求已复制，添加好友后即可粘贴发送。';
+}
+$('#copy-id').onclick=()=>copyEnquiry(true);
+$('#copy-text').onclick=()=>copyEnquiry(false);
