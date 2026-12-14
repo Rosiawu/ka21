@@ -373,26 +373,6 @@ function playTalk(e){
 }
 all('.yt-poster,.yt-chapters a').forEach(a=>a.addEventListener('click',playTalk));
 
-const wechat=$('#wechat'),copyNotice=$('.wechat-line [role=status]');
-let copyTimer;
-wechat.onclick=async()=>{
- let copied=false;
- try{
-  await navigator.clipboard.writeText(wechat.textContent.trim());
-  copied=true;
- }catch{
-  const range=document.createRange(),selection=window.getSelection();
-  range.selectNodeContents(wechat);
-  selection?.removeAllRanges();selection?.addRange(range);
-  try{copied=document.execCommand('copy')}catch{}
-  if(copied)selection?.removeAllRanges();
- }
- clearTimeout(copyTimer);
- copyNotice.textContent=copied?'已复制':'请手动复制';
- animate(copyNotice,[{opacity:0,translate:'0 3px'},{opacity:1,translate:'0 0'}],220);
- copyTimer=setTimeout(()=>{copyNotice.textContent=''},2400);
-};
-
 const offers=[
  null,
  ['TEAM TRAINING','岗位实训与企业内训','团队听过很多 AI 课，回去还是从空白文档开始？选一项每周都要做的任务，例如整理客户访谈，让员工带着自己的材料来练。','定制工作坊、岗位操作指南、可复用的模板和示例。','换一份新材料，看员工能否独立完成任务并检查结果。'],
@@ -423,35 +403,14 @@ options.forEach((btn,i)=>btn.onclick=()=>{
  };
  animate(answer,[{opacity:.3,translate:'0 9px'},{opacity:1,translate:'0 0'}],340);
 });
-const brief=$('#brief'),draft=$('#brief textarea'),note=$('#brief [role=status]'),drafts=new Map();
-let topic='';
+const brief=$('#brief');
 all('[data-talk]').forEach(btn=>btn.onclick=()=>{
- topic=btn.dataset.talk;
- $('#brief-title').textContent=topic||'聊聊你的项目';
- draft.value=drafts.get(topic)??('吴老师好，我来自【行业或机构】。'+(topic?'想咨询'+topic+'。':'')+'\n现在遇到的难题是【具体场景】。\n希望在【时间】前实现【预期效果】。');
- note.textContent='内容仅供复制，请自行在微信发送。';
  if(!brief.showModal){location.hash='about';return}
  brief.showModal();pauseBackground();
 });
-draft.oninput=()=>drafts.set(topic,draft.value);
 $('#dismiss').onclick=()=>brief.close();
 brief.onclose=pauseBackground;
 brief.onclick=e=>{
  const r=brief.getBoundingClientRect();
  if(e.target===brief&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))brief.close();
 };
-async function copyEnquiry(isId){
- const value=isId?wechat.textContent.trim():draft.value.trim();
- if(!value){note.textContent='请先填写需求。';draft.focus();return}
- try{await navigator.clipboard.writeText(value)}
- catch{
-  if(isId){
-   const range=document.createRange(),sel=window.getSelection();
-   range.selectNodeContents($('#brief b'));sel.removeAllRanges();sel.addRange(range);
-  }else{draft.focus();draft.select()}
-  try{if(!document.execCommand('copy'))throw Error()}catch{note.textContent='请手动复制选中的文字。';return}
- }
- note.textContent=isId?'微信号 rosiawu 已复制，请到微信添加好友。':'需求已复制，添加好友后即可粘贴发送。';
-}
-$('#copy-id').onclick=()=>copyEnquiry(true);
-$('#copy-text').onclick=()=>copyEnquiry(false);
