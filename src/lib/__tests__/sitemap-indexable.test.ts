@@ -16,7 +16,9 @@ describe('sitemap indexable URLs', () => {
     expect(urls).toContain('https://ka21.org/personal-site/');
     expect(urls).toContain('https://ka21.org/podcast-dashboard/');
 
-    const appUrls = urls.filter((url) => !url.endsWith('/personal-site/') && !url.endsWith('/podcast-dashboard/'));
+    expect(urls).toContain('https://ka21.org/dengxiabai/ai-food/');
+    expect(urls).toContain('https://ka21.org/dengxiabai/contact/');
+    const appUrls = urls.filter((url) => !url.includes('/dengxiabai/') && !url.endsWith('/personal-site/') && !url.endsWith('/podcast-dashboard/'));
     expect(appUrls.every((url) => !url.endsWith('/'))).toBe(true);
     expect(urls.every((url) => url.startsWith('https://ka21.org/'))).toBe(true);
   });

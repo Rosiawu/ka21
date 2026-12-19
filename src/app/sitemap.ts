@@ -4,6 +4,8 @@ import devLogSubmissions from '@/data/devlog-submissions.json';
 import { guestProfiles, podcastDirectorySource } from '@/lib/podcastGuests';
 import personalArticles from '../../data/personal-site/articles.json';
 
+import podcastPaths from '../../data/dengxiabai/paths.json';
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://ka21.org').replace(/\/+$/, '');
   const locales = ['zh', 'en'];
@@ -74,6 +76,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'daily',
       priority: 0.9,
     },
+    ...podcastPaths.map(path => ({ url: baseUrl + path })),
     ...localizedPages,
     ...toolPages,
     ...fdeProfilePages,
