@@ -66437,27 +66437,27 @@
     "createdAt": "2026-12-18T08:07:43.524Z"
   },
   {
-    "id": "snapshot-1797666587688",
+    "id": "snapshot-1797695199731",
     "date": "2026-12-19",
     "note": "自动抓取（47 个单集平台值沿用历史最大值）",
     "platformTotals": {
-      "xiaoyuzhou": 16827,
-      "lizhi": 17053,
-      "ximalaya": 15510,
-      "wangyiyun": 1483,
+      "xiaoyuzhou": 16836,
+      "lizhi": 17059,
+      "ximalaya": 15567,
+      "wangyiyun": 1484,
       "qingting": 4656
     },
     "episodePlays": {
       "6b213c01b38cd126ac30e7f5": {
-        "xiaoyuzhou": 57,
+        "xiaoyuzhou": 59,
         "lizhi": 7,
-        "ximalaya": 112,
+        "ximalaya": 113,
         "qingting": 94
       },
       "6b2016748b841ef58e64fa6b": {
         "xiaoyuzhou": 70,
         "lizhi": 21,
-        "ximalaya": 135,
+        "ximalaya": 137,
         "qingting": 66
       },
       "6afebd9bfe62f8f52c4d9ae1": {
@@ -66471,7 +66471,7 @@
         "qingting": 669
       },
       "6af16c18b4a4e20202f7025e": {
-        "xiaoyuzhou": 177,
+        "xiaoyuzhou": 178,
         "wangyiyun": 2
       },
       "6aed7a995b7c4709bfe1fdae": {
@@ -66480,43 +66480,43 @@
       },
       "6ac60735e742e36efcbf402b": {
         "xiaoyuzhou": 216,
-        "lizhi": 288,
+        "lizhi": 289,
         "ximalaya": 353,
         "wangyiyun": 6,
         "qingting": 308
       },
       "6ac468a5e742e36efcbecb1c": {
         "xiaoyuzhou": 212,
-        "lizhi": 287,
+        "lizhi": 288,
         "ximalaya": 245,
         "wangyiyun": 4,
         "qingting": 138
       },
       "6abbeb4f195d838e2aebbbfd": {
         "xiaoyuzhou": 127,
-        "lizhi": 290,
+        "lizhi": 291,
         "ximalaya": 183,
         "wangyiyun": 8,
         "qingting": 99
       },
       "6aa24fbc9d3264778166f4da": {
         "xiaoyuzhou": 173,
-        "lizhi": 329,
-        "ximalaya": 315,
+        "lizhi": 330,
+        "ximalaya": 318,
         "wangyiyun": 20,
         "qingting": 256
       },
       "6a9e5692f03e74ee6b0653d5": {
         "xiaoyuzhou": 89,
-        "lizhi": 322,
+        "lizhi": 323,
         "ximalaya": 223,
-        "wangyiyun": 37,
+        "wangyiyun": 38,
         "qingting": 86
       },
       "6a957afaf03e74ee6b02c2d9": {
         "xiaoyuzhou": 153,
-        "lizhi": 334,
-        "ximalaya": 215,
+        "lizhi": 335,
+        "ximalaya": 216,
         "wangyiyun": 10,
         "qingting": 127
       },
@@ -66620,7 +66620,7 @@
         "ximalaya": 143
       },
       "6a2f74a04233e62bc549fab4": {
-        "xiaoyuzhou": 340,
+        "xiaoyuzhou": 341,
         "lizhi": 309,
         "ximalaya": 258,
         "wangyiyun": 26,
@@ -66629,7 +66629,7 @@
       "6a43dd939d2f574368407266": {
         "xiaoyuzhou": 120,
         "lizhi": 334,
-        "ximalaya": 205,
+        "ximalaya": 206,
         "wangyiyun": 19,
         "qingting": 42
       },
@@ -66649,7 +66649,7 @@
       "6a78b010000a55a9bb055b56": {
         "xiaoyuzhou": 207,
         "lizhi": 329,
-        "ximalaya": 223,
+        "ximalaya": 224,
         "wangyiyun": 28,
         "qingting": 68
       },
@@ -66720,7 +66720,7 @@
       "6a4536ff9d2f574368411067": {
         "xiaoyuzhou": 224,
         "lizhi": 324,
-        "ximalaya": 236,
+        "ximalaya": 237,
         "wangyiyun": 11,
         "qingting": 111
       },
@@ -66812,7 +66812,7 @@
         "ximalaya": 202
       },
       "6a4512af2e335a35a80c8494": {
-        "xiaoyuzhou": 845,
+        "xiaoyuzhou": 847,
         "lizhi": 323,
         "ximalaya": 346,
         "wangyiyun": 20,
@@ -66832,14 +66832,14 @@
         "ximalaya": 148
       },
       "69bd022a2d318777c9df5837": {
-        "xiaoyuzhou": 683,
+        "xiaoyuzhou": 685,
         "lizhi": 291,
         "wangyiyun": 26,
         "ximalaya": 172,
         "qingting": 40
       },
       "6a78ba8ec4079d62c57fd494": {
-        "xiaoyuzhou": 1065,
+        "xiaoyuzhou": 1066,
         "lizhi": 318,
         "ximalaya": 203,
         "wangyiyun": 20,
@@ -66855,6 +66855,6 @@
         "xiaoyuzhou": 33
       }
     },
-    "createdAt": "2026-12-19T07:49:47.688Z"
+    "createdAt": "2026-12-19T15:46:39.731Z"
   }
 ]
