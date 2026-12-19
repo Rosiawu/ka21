@@ -3,6 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { load } from 'cheerio';
 import sharp from 'sharp';
+import { readPublicUrl } from './read-public-url.mjs';
 
 const base = '/dengxiabai/';
 const origin = 'https://ka21.org';
@@ -44,15 +45,13 @@ function httpsMedia(url) {
   return parsed.href;
 }
 async function getPublished(id) {
-  const response = await fetch('https://www.xiaoyuzhoufm.com/episode/' + id, { signal: AbortSignal.timeout(25000) });
-  if (!response.ok) throw Error('Episode request: HTTP ' + response.status);
-  const $ = load(await response.text());
+  const html = await readPublicUrl('https://www.xiaoyuzhoufm.com/episode/' + id);
+  const $ = load(html.toString());
   return JSON.parse($('#__NEXT_DATA__').text()).props.pageProps.episode;
 }
 async function getCover(url) {
-  const response = await fetch(httpsMedia(url), { signal: AbortSignal.timeout(25000) });
-  if (!response.ok) throw Error('Cover request: HTTP ' + response.status);
-  return sharp(Buffer.from(await response.arrayBuffer())).resize(720,720,{fit:'inside',withoutEnlargement:true}).webp({quality:85}).toBuffer();
+  const bytes = await readPublicUrl(httpsMedia(url));
+  return sharp(bytes).resize(720,720,{fit:'inside',withoutEnlargement:true}).webp({quality:85}).toBuffer();
 }
 function setPage($, route, title, description, data) {
   $('title').text(title + '｜灯下白');

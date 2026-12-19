@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import { load } from 'cheerio';
+import { readPublicUrl } from './read-public-url.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const origin='https://ka21.org';
@@ -9,11 +10,9 @@ const home=load(await fs.readFile('public/dengxiabai/index.html','utf8'));
 const latest=home('.sleeve').attr('href');
 const cover=home('.jacket').attr('src');
 async function fetchPublic(path) {
-  const r=await fetch(origin+path,{redirect:'error',signal:AbortSignal.timeout(20000)});
-  if(!r.ok) throw Error(path+' HTTP '+r.status);
-  return r;
+  return readPublicUrl(origin+path,{follow:false});
 }
-async function html(path){return load(await (await fetchPublic(path)).text());}
+async function html(path){return load((await fetchPublic(path)).toString());}
 async function verify(){
   const live=await html(root);
   if(live('.sleeve').attr('href')!==latest || live('.jacket').attr('src')!==cover) throw Error('Homepage cover or episode is stale');
@@ -25,7 +24,7 @@ async function verify(){
     if(!topic('.row').toArray().some(a=>a.attribs.href===latest)) throw Error('Topic missing latest episode');
   }
   for(const map of [root+'sitemap.xml','/sitemap.xml']){
-    const $=load(await (await fetchPublic(map)).text(),{xmlMode:true});
+    const $=load((await fetchPublic(map)).toString(),{xmlMode:true});
     const urls=new Set($('loc').map((_,x)=>$(x).text()).get());
     if(!paths.every(p=>urls.has(origin+p))) throw Error('Missing URLs in '+map);
   }
