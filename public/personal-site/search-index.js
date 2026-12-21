@@ -1,5 +1,5 @@
 window.__PERSONAL_SEARCH_INDEX__ = {
-  "updatedAt": "2026-12-21T08:58:27.957Z",
+  "updatedAt": "2026-12-21T12:06:42.412Z",
   "total": 464,
   "items": [
     {

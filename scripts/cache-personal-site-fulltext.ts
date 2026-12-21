@@ -73,6 +73,8 @@ const personalIndexPath = path.join(rootDir, 'public', 'personal-site', 'index.h
 const personalArticlesPath = path.join(rootDir, 'data', 'personal-site', 'articles.json');
 const searchIndexOutputPath = path.join(rootDir, 'public', 'personal-site', 'search-index.json');
 const searchIndexScriptOutputPath = path.join(rootDir, 'public', 'personal-site', 'search-index.js');
+const rosiaIndexPath = path.join(rootDir, 'public', 'rosia', 'index.html');
+const rosiaSearchIndexScriptOutputPath = path.join(rootDir, 'public', 'rosia', 'search-index.js');
 const personalCoversDir = path.join(rootDir, 'public', 'personal-site', 'covers');
 const wechatHosts = new Set(['mp.weixin.qq.com', 'mp.weixinqq.com']);
 const wechatImageHostPattern = /(^|\.)qpic\.cn$/;
@@ -885,6 +887,7 @@ async function writeOutput(searchIndex: SearchIndexFile) {
     })),
   };
   const rawHtml = await readFile(personalIndexPath, 'utf8');
+  const rawRosiaHtml = await readFile(rosiaIndexPath, 'utf8');
   const articlesJson = JSON.stringify(articlesFile.items);
   const monthsJson = JSON.stringify(buildMonths(articlesFile.items));
   const embeddedDataPattern = /const ARTS\s*=\s*\[[\s\S]*?\];\s*const MONTHS\s*=\s*\[[\s\S]*?\];/;
@@ -898,15 +901,25 @@ async function writeOutput(searchIndex: SearchIndexFile) {
     )
     .replace(/search-index\.json\?v=\d{8,14}/g, `search-index.json?v=${versionTag}`)
     .replace(/search-index\.js\?v=\d{8,14}/g, `search-index.js?v=${versionTag}`);
+  const nextRosiaHtml = rawRosiaHtml.replace(
+    /search-index\.js\?v=\d{8,14}/g,
+    `search-index.js?v=${versionTag}`,
+  );
+  if (nextRosiaHtml === rawRosiaHtml) {
+    throw new Error(`failed-to-update-rosia-search-index-version in ${rosiaIndexPath}`);
+  }
 
   await mkdir(path.dirname(searchIndexOutputPath), { recursive: true });
   await mkdir(path.dirname(personalArticlesPath), { recursive: true });
+  await mkdir(path.dirname(rosiaSearchIndexScriptOutputPath), { recursive: true });
   const serialized = JSON.stringify(searchIndex, null, 2);
   await Promise.all([
     writeFile(personalArticlesPath, `${JSON.stringify(articlesFile, null, 2)}\n`, 'utf8'),
     writeFile(personalIndexPath, nextHtml, 'utf8'),
     writeFile(searchIndexOutputPath, serialized, 'utf8'),
     writeFile(searchIndexScriptOutputPath, `window.__PERSONAL_SEARCH_INDEX__ = ${serialized};\n`, 'utf8'),
+    writeFile(rosiaIndexPath, nextRosiaHtml, 'utf8'),
+    writeFile(rosiaSearchIndexScriptOutputPath, `window.__PERSONAL_SEARCH_INDEX__ = ${serialized};\n`, 'utf8'),
   ]);
 }
 
