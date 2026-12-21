@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-03T07:11:50.655Z",
-  "total": 461,
+  "updatedAt": "2026-12-21T08:58:27.957Z",
+  "total": 464,
   "items": [
     {
       "t": "人教版初中七年级新教材 Unit 1 配套AI生成歌曲Nice to meet you如何生成？|吴熳教学思考60",
@@ -3689,6 +3689,30 @@
       "c": "课件与配图",
       "n": 0,
       "img": "covers/3ae36095a2f8.jpg"
+    },
+    {
+      "t": "我花十分钟用Astra 6.3 焕新个人网站，还顺手做了个前后对比视频！",
+      "d": "2026-12-14",
+      "u": "https://mp.weixin.qq.com/s?__biz=Mzg5ODU1ODg1Mg==&mid=2247491889&idx=1&sn=5b23b1ca7a84d2565461dad81de86300&chksm=c0621fdaf71596cc16c7ae94690438d1d7e531c0252667bd9a9719781ceb0a34854e6dff443d",
+      "c": "社群与项目",
+      "n": 0,
+      "img": "covers/a43502c94a40.jpg"
+    },
+    {
+      "t": "Codex就会出完美方案，而Grok Bot会真动手干呐！",
+      "d": "2026-12-15",
+      "u": "https://mp.weixin.qq.com/s?__biz=Mzg5ODU1ODg1Mg==&mid=2247491926&idx=1&sn=b0dcbbb5c2e0e85bc7ea338694ca781a&chksm=c0621fbdf71596aba97dc6f7d679b7d65f805795f7a82efddc8b15ab9ed654ff5452801045f2",
+      "c": "AI工具测评",
+      "n": 0,
+      "img": "covers/89d643ba99fb.jpg"
+    },
+    {
+      "t": "用了三年AI，直到这三天，才真正感受到生产力解放",
+      "d": "2026-12-19",
+      "u": "https://mp.weixin.qq.com/s?__biz=Mzg5ODU1ODg1Mg==&mid=2247491933&idx=1&sn=d8db8fe4c8c0f39fe4faa7b8c2b4e4bd&chksm=c0621fb6f71596a03d7f0b8150b54952d736fc62fdfc4e733c13a60bfb327f2212714bec0f3a",
+      "c": "AI教学思考",
+      "n": 0,
+      "img": "covers/1efdba54e661.jpg"
     }
   ]
 }
