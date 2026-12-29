@@ -681,9 +681,15 @@ async function readArticles(): Promise<PersonalArticle[]> {
     // Fall back to embedded data below.
   }
 
-  const rawHtml = await readFile(personalIndexPath, 'utf8');
-  articles = parseEmbeddedArticles(rawHtml);
-  return mergeAlbumArticles(articles);
+  try {
+    const rawHtml = await readFile(personalIndexPath, 'utf8');
+    articles = parseEmbeddedArticles(rawHtml);
+    return mergeAlbumArticles(articles);
+  } catch {
+    const rawClassicHtml = await readFile(classicIndexPath, 'utf8');
+    articles = parseEmbeddedArticles(rawClassicHtml);
+    return mergeAlbumArticles(articles);
+  }
 }
 
 async function loadExisting(): Promise<Map<string, SearchIndexItem>> {
@@ -893,19 +899,25 @@ async function writeOutput(searchIndex: SearchIndexFile) {
   const articlesJson = JSON.stringify(articlesFile.items);
   const monthsJson = JSON.stringify(buildMonths(articlesFile.items));
   const embeddedDataPattern = /const ARTS\s*=\s*\[[\s\S]*?\];\s*const MONTHS\s*=\s*\[[\s\S]*?\];/;
-  if (!embeddedDataPattern.test(rawHtml)) {
-    throw new Error(`failed-to-update-embedded-articles in ${personalIndexPath}`);
-  }
   if (!embeddedDataPattern.test(rawClassicHtml)) {
     throw new Error(`failed-to-update-embedded-articles in ${classicIndexPath}`);
   }
-  const nextHtml = rawHtml
-    .replace(
-      embeddedDataPattern,
-      `const ARTS = ${articlesJson};\nconst MONTHS = ${monthsJson};`,
-    )
+  const nextHtml = (
+    embeddedDataPattern.test(rawHtml)
+      ? rawHtml.replace(
+          embeddedDataPattern,
+          `const ARTS = ${articlesJson};\nconst MONTHS = ${monthsJson};`,
+        )
+      : rawHtml
+  )
     .replace(/search-index\.json\?v=\d{8,14}/g, `search-index.json?v=${versionTag}`)
     .replace(/search-index\.js\?v=\d{8,14}/g, `search-index.js?v=${versionTag}`);
+  if (
+    /search-index\.js\?v=\d{8,14}/.test(rawHtml) &&
+    !nextHtml.includes(`search-index.js?v=${versionTag}`)
+  ) {
+    throw new Error(`failed-to-update-search-index-version in ${personalIndexPath}`);
+  }
   const nextClassicHtml = rawClassicHtml
     .replace(
       embeddedDataPattern,
@@ -913,11 +925,18 @@ async function writeOutput(searchIndex: SearchIndexFile) {
     )
     .replace(/search-index\.json\?v=\d{8,14}/g, `search-index.json?v=${versionTag}`)
     .replace(/search-index\.js\?v=\d{8,14}/g, `search-index.js?v=${versionTag}`);
-  const nextRosiaHtml = rawRosiaHtml.replace(
-    /search-index\.js\?v=\d{8,14}/g,
-    `search-index.js?v=${versionTag}`,
-  );
-  if (nextRosiaHtml === rawRosiaHtml) {
+  const nextRosiaHtml = (
+    embeddedDataPattern.test(rawRosiaHtml)
+      ? rawRosiaHtml.replace(
+          embeddedDataPattern,
+          `const ARTS = ${articlesJson};\nconst MONTHS = ${monthsJson};`,
+        )
+      : rawRosiaHtml
+  ).replace(/search-index\.js\?v=\d{8,14}/g, `search-index.js?v=${versionTag}`);
+  if (
+    /search-index\.js\?v=\d{8,14}/.test(rawRosiaHtml) &&
+    !nextRosiaHtml.includes(`search-index.js?v=${versionTag}`)
+  ) {
     throw new Error(`failed-to-update-rosia-search-index-version in ${rosiaIndexPath}`);
   }
 
