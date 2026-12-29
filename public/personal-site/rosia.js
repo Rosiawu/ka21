@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   for(const item of matches.slice(offset,offset+6)){
    const a=document.createElement('a'),img=new Image(),label=document.createElement('small');
    a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';
-   img.loading='lazy';img.alt='';img.onerror=()=>img.remove();if(item.image)img.src=item.image;
+   img.loading='lazy';img.alt='';img.onerror=()=>img.remove();if(item.image)img.src=item.image.replace(/^covers\//,'/personal-site/covers/');
    label.textContent=item.date+'　/　'+item.category;
    if(item.image)a.append(img);a.append(label,document.createElement('br'),item.title);
    list.append(a);animate(a,[{opacity:.2,translate:'0 12px'},{opacity:1,translate:'0 0'}],400);
