@@ -235,3 +235,4 @@ summary span{font-size:16px}summary{padding:18px 0}
  footer .scan-end .wx-code{width:min(100%,248px);margin:0 auto 16px}
  .scan-tip{max-width:22em;margin:auto}
 }
+footer .bar{flex-wrap:wrap;gap:10px 18px;height:auto;padding-block:18px}
