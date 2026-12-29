@@ -1,0 +1,179 @@
+'use strict';
+const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
+const root=document.documentElement, motion=$('#motion'), portrait=$('#portrait');
+let animated=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+try{if(localStorage.rosiaMotion) animated=localStorage.rosiaMotion==='yes'}catch{}
+function animate(el,frames,duration=720){
+ if(animated&&el.animate)el.animate(frames,{duration,easing:'cubic-bezier(.2,.7,.2,1)'});
+}
+function setMotion(){
+ root.classList.toggle('quiet',!animated);
+ root.classList.toggle('active',animated);
+ motion.setAttribute('aria-pressed',String(animated));
+ motion.title=animated?'关闭动效':'开启动效';
+ motion.querySelector('b').textContent=animated?'动效开':'动效关';
+ portrait.removeAttribute('style');
+ if(!animated)document.getAnimations?.().forEach(a=>a.cancel());
+}
+motion.onclick=()=>{animated=!animated;setMotion();try{localStorage.rosiaMotion=animated?'yes':'no'}catch{};paint()};
+setMotion();
+const roles=all('.selector button');
+let current=0;
+function choose(i){
+ current=i;
+ roles.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+ const img=$('#portrait img');
+ img.src='art'+i+'.webp';img.alt=['星空裙肖像','阅读与写作','用 AI 备课','录制灯下白'][i];
+ animate(img,[{clipPath:'circle(0%)',scale:1.12},{clipPath:'circle(76%)',scale:1}]);
+ animate($('.thin'),[{rotate:'0deg'},{rotate:'180deg'}],1200);
+ burst=performance.now();
+}
+roles.forEach((b,i)=>b.onclick=()=>choose(i));
+portrait.onclick=()=>choose((current+1)%roles.length);
+let px=0,py=0,burst=-5000,frame=0,visible=false;
+portrait.onpointermove=e=>{
+ if(!animated||e.pointerType==='touch')return;
+ const box=portrait.getBoundingClientRect();
+ px=(e.clientX-box.left)/box.width-.5;py=(e.clientY-box.top)/box.height-.5;
+ portrait.style.setProperty('--x',px*23+'px');portrait.style.setProperty('--y',py*18+'px');
+};
+portrait.onpointerleave=()=>{px=py=0;portrait.removeAttribute('style')};
+const canvas=$('canvas'),ctx=canvas.getContext('2d');
+canvas.width=canvas.height=1100;
+const stars=Array.from({length:68},(_,i)=>[i*2.4,348+68*Math.sin(i*7),1.5+(i%6),i%4?'#bd9151':'#d28ca1']);
+function paint(t=performance.now()){
+ cancelAnimationFrame(frame);if(!ctx)return;
+ ctx.clearRect(0,0,1100,1100);
+ if(!animated||!visible||document.hidden||root.classList.contains('paused'))return;
+ const u=Math.max(0,Math.min(1,(t-burst)/1150));
+ for(const [a,r,k,color] of stars){
+  const angle=a+t*.000012*k+.36*Math.sin(u*Math.PI);
+  const radius=r+9*Math.sin(t*.00092+a*.1)+110*Math.sin(u*Math.PI);
+  const x=550+Math.cos(angle)*radius+px*k*12,y=550+Math.sin(angle)*radius+py*k*12;
+  const size=k*(1.28+.82*Math.sin(t*(.0011+k*.00009)+a))*(1+Math.sin(u*Math.PI));
+  ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x,y-size*1.5);
+  ctx.quadraticCurveTo(x,y,x+size,y);ctx.quadraticCurveTo(x,y,x,y+size*1.5);
+  ctx.quadraticCurveTo(x,y,x-size,y);ctx.quadraticCurveTo(x,y,x,y-size*1.5);ctx.fill();
+ }
+ frame=requestAnimationFrame(paint);
+}
+const ambient=new IntersectionObserver(entries=>{
+ for(const e of entries){
+  e.target.classList.toggle('resting',!e.isIntersecting);
+  if(e.target===portrait){visible=e.isIntersecting;paint()}
+ }
+});
+ambient.observe(portrait);
+ambient.observe($('.record'));
+function pauseBackground(){
+ root.classList.toggle('paused',document.hidden||dialog.open);
+ paint();
+}
+document.addEventListener('visibilitychange',pauseBackground);
+const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
+ if(e.isIntersecting){animate(e.target,[{opacity:0,transform:'translateY(36px)'},{opacity:1,transform:'none'}],850);observer.unobserve(e.target)}
+}),{rootMargin:'0px 0px -5%'});
+all('.numbers,.space>h2,.feature,.duo,.spread,.films').forEach(el=>observer.observe(el));
+const links=all('nav a');
+function scrollState(){
+ $('#progress').style.transform='scaleX('+Math.min(1,scrollY/Math.max(1,root.scrollHeight-innerHeight))+')';
+ const active=links.filter(a=>$(a.hash).getBoundingClientRect().top<innerHeight*.4).pop();
+ links.forEach(a=>a.classList.toggle('on',a===active));
+}
+addEventListener('scroll',scrollState,{passive:true});scrollState();
+const cases=all('details');
+cases.forEach(d=>d.querySelector('summary').onclick=e=>{
+ e.preventDefault();
+ if(d.open)return;
+ d.open=true;
+ cases.forEach(other=>{if(other!==d)other.open=false});
+ const picture=$('.illustration img');picture.src='paper'+d.dataset.art+'.webp';
+ picture.alt=d.querySelector('span').textContent;
+ animate(picture,[{opacity:.1,rotate:'-6deg',scale:.84},{opacity:1,rotate:'0deg',scale:1}]);
+ animate(d.querySelector('p'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}]);
+});
+const dialog=$('dialog'),video=$('video');
+const sourceLink=dialog.querySelector('a'),introLink=sourceLink.href;
+const movies={
+ rosia:['rosia.mp4','吴熳 Rosia　 /　 00:48'],
+ eye:['eye.mp4','糖尿病视网膜病变 · 第二期节选　 /　 00:20'],
+ seeds:['seeds.mp4','智能育种 · 双语样片　 /　 02:03'],
+ cat:['cat.mp4','真人真聊真 AI　 /　 02:00'],
+ yanbo:['yanbo.mp4','为每位嘉宾点亮一盏灯　 /　 00:39']
+};
+function watch(start,card){
+ const id=card?.dataset.movie||'rosia';
+ const [src,title]=movies[id];
+ const link=card?card.href:introLink;
+ sourceLink.hidden=!link;
+ if(link)sourceLink.href=link;else sourceLink.removeAttribute('href');
+ dialog.querySelector('span').textContent=title;
+ dialog.setAttribute('aria-label',title);
+ video.setAttribute('aria-label',title);
+ dialog.classList.toggle('medical',id==='eye');
+ dialog.showModal();pauseBackground();
+ animate(dialog,[{opacity:0,scale:.93},{opacity:1,scale:1}],400);
+ if(video.getAttribute('src')!==src)video.src=src;
+ video.currentTime=start;video.play().catch(()=>{});
+}
+all('[data-movie]').forEach(card=>card.onclick=e=>{
+ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!dialog.showModal)return;
+ e.preventDefault();watch(0,card);
+});
+$('#watch').onclick=()=>watch(0);$('#xining').onclick=()=>watch(34);
+$('#close').onclick=()=>dialog.close();
+dialog.onclose=()=>{video.pause();pauseBackground()};
+dialog.onclick=e=>{if(e.target===dialog&&e.clientY<dialog.getBoundingClientRect().top)dialog.close()};
+all('a[href^="https:"]').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
+document.addEventListener('DOMContentLoaded',()=>{
+ const input=$('input'),list=$('#list'),count=$('#count'),more=$('#more');
+ const items=[...(window.__PERSONAL_SEARCH_INDEX__?.items||[])].sort((a,b)=>b.date.localeCompare(a.date));
+ if(!items.length){count.textContent='文章暂时无法加载，请刷新页面或到页尾访问公众号。';return}
+ const url=new URL(location.href);input.value=url.searchParams.get('q')||'';
+ let category='全部',matches=[],offset=0;
+ for(const value of new Set(['全部',...items.map(i=>i.category)])){
+  const b=document.createElement('button');b.textContent=value;
+  b.onclick=()=>{category=value;filter()};$('#filters').append(b);
+ }
+ function append(){
+  for(const item of matches.slice(offset,offset+6)){
+   const a=document.createElement('a'),img=new Image(),label=document.createElement('small');
+   a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';
+   img.loading='lazy';img.alt='';img.onerror=()=>img.remove();if(item.image)img.src=item.image.replace(/^covers\//,'/personal-site/covers/');
+   label.textContent=item.date+'　/　'+item.category;
+   if(item.image)a.append(img);a.append(label,document.createElement('br'),item.title);
+   list.append(a);animate(a,[{opacity:.2,translate:'0 12px'},{opacity:1,translate:'0 0'}],400);
+  }
+  offset+=6;more.hidden=matches.length<=offset;
+ }
+ function filter(){
+  const words=input.value.trim().toLowerCase().split(/\s+/);
+  matches=items.filter(i=>(category==='全部'||i.category===category)&&words.every(w=>[i.title,i.category,i.content].join(' ').toLowerCase().includes(w)));
+  all('#filters button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===category)));
+  count.textContent=matches.length?'共 '+matches.length+' 篇':'没有匹配的文章，试试其他关键词或选择全部分类。';
+  list.replaceChildren();offset=0;append();
+ }
+ function search(){
+  const value=input.value.trim();
+  if(value)url.searchParams.set('q',value);else url.searchParams.delete('q');
+  url.hash='articles';if(location.protocol!=='file:')history.replaceState(null,'',url);filter();
+ }
+ $('form').onsubmit=e=>{e.preventDefault();search()};input.onsearch=search;more.onclick=append;
+ filter();if(input.value||location.hash==='#articles')$('#articles').scrollIntoView({behavior:'instant'});
+});
+
+const teacherFrame=$('.yt-frame');
+function playTalk(e){
+ if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
+ e.preventDefault();
+ const start=e.currentTarget.dataset.start||'0';
+ const embed=document.createElement('iframe');
+ embed.title='吴熳 · 2025 世界教师日演讲 · Using AI to boost confidence';
+ embed.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+ embed.allowFullscreen=true;
+ embed.referrerPolicy='strict-origin-when-cross-origin';
+ embed.src='https://www.youtube-nocookie.com/embed/atUIoR7GR_Y?autoplay=1&playsinline=1&start='+start;
+ teacherFrame.replaceChildren(embed);
+ embed.focus({preventScroll:true});
+}
+all('.yt-poster,.yt-chapters a').forEach(a=>a.addEventListener('click',playTalk));
